@@ -43,6 +43,53 @@ fraudnetic.init().then((token) => {
 
 ---
 
+## ⚙️ API
+
+### `init(isDevelopment?, withVersion?, options?)`
+
+Backward-compatible entry point. Collects the fingerprint, writes the compact payload to the `fn-kml-de-green` cookie and returns it as a base64 token.
+
+- `isDevelopment` (default `false`) — print debug output and an on-page overlay.
+- `withVersion` (default `false`) — return `{ version, encoded, visitorId, confidence }` instead of the token string.
+- `options` — see the table below.
+
+```ts
+// Recommended: send the full payload to your server with a one-time nonce issued by the server.
+const { encoded, visitorId, confidence } = await fraudnetic.init(false, true, {
+  endpoint: '/api/fraudnetic/collect',
+  nonce: window.FN_NONCE,
+  userID: currentUser.id,
+});
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `endpoint` | — | URL that receives the full payload (JSON POST) |
+| `nonce` | — | One-time value from your server, sent back for replay protection |
+| `userID` / `isLogin` | — | Links the device to your account |
+| `credentials` | `same-origin` | Fetch credentials mode for `endpoint` |
+| `storeCookie` | `true` | Write the compact payload to cookie and web storage |
+| `detectCdp` | `true` | Chrome DevTools Protocol automation check |
+
+### `collect(options?)`
+
+Returns everything at once: `{ version, visitorId, confidence, encoded, payload, full, sent }`. Safe to call several times per page — signals are collected only once.
+
+```ts
+const result = await fraudnetic.collect({ storeCookie: false });
+```
+
+### What's new in 0.1.0
+
+- `visitorId` — stable 128-bit device ID, plus `confidence` (0–1).
+- Bot detection (`isBot`, `botScore`, `botFlags`) and tampering detection (`liesScore`, `liesFlags`, `suspicious`).
+- `incognito`, `timezone`, `deviceModel`, `architecture`, `adBlock`.
+- All fields of the previous payload are kept with the same names and types. Because broken signals were fixed, legacy hashes (`browserFingerprint`, `canvasFingerprint`, …) change once after upgrading.
+
+> The SDK runs in the browser only. With server-side rendering (Next.js, Nuxt, Angular Universal), import it on the client side, e.g. `const { default: fraudnetic } = await import('fraudnetic-agent-v2');` inside `useEffect` / `onMounted`.
+
+---
+
 ## 🔧 Integration Examples
 
 ### Angular
