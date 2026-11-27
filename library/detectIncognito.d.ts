@@ -1,11 +1,6 @@
-/**
- *
- * detectIncognito v1.3.0 - (c) 2022 Joe Rutkowski <Joe@dreggle.com> (https://github.com/Joe12387/detectIncognito)
- * @changesBY Davit G
- *  Angular detection
- *
- **/
-export declare const DetectIncognito: () => Promise<{
-    isPrivate: boolean;
+export interface IncognitoResult {
+    isPrivate: boolean | null;
     browserName: string;
-}>;
+    method: string;
+}
+export declare function detectIncognito(timeoutMs?: number): Promise<IncognitoResult>;

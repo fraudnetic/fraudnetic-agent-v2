@@ -1,15 +1,12 @@
 export default class Cookie {
-    /**
-     * Set cookie
-     * @param name - cookie name
-     * @param value - cookie value
-     * @param days - cookie expiration in days
-     *
-     * @return void
-     * */
+    /** Sets a first-party cookie; adds `Secure` on HTTPS pages. */
     static set(name: string, value: string, days: number): void;
-    static setToAll(name: string, value: string): void;
-    static get(name: string): string;
-    static generateSessionID(): string;
+    /** Writes to cookie, sessionStorage and localStorage. */
+    static setToAll(name: string, value: string, days?: number): void;
+    static get(name: string): string | null;
+    /**
+     * Returns the existing session ID from any storage, or creates a new random one.
+     * The ID is written back to every storage so it survives if one of them is cleared.
+     */
     static getSessionID(): string;
 }
